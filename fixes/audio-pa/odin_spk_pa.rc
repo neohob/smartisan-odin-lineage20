@@ -1,0 +1,6 @@
+on boot
+    write /sys/class/gpio/export 132
+    write /sys/class/gpio/gpio132/direction out
+    write /sys/class/gpio/gpio132/value 0
+    chown audioserver audio /sys/class/gpio/gpio132/value
+    chmod 0660 /sys/class/gpio/gpio132/value

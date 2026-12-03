@@ -1,0 +1,15 @@
+diff --git a/aidl/Vibrator.cpp b/aidl/Vibrator.cpp
+index dcc5336..f1d539e 100644
+--- a/aidl/Vibrator.cpp
++++ b/aidl/Vibrator.cpp
+@@ -357,6 +357,10 @@ int InputFFDevice::playEffect(int effectId, EffectStrength es, long *playLengthM
+         return -1;
+     }
+ 
++    if (effectId == 0 && es == EffectStrength::STRONG) {
++        if (playLengthMs) *playLengthMs = 28;
++        return play(INVALID_VALUE, 28, NULL);
++    }
+     return play(effectId, INVALID_VALUE, playLengthMs);
+ }
+ 

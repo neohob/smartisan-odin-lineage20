@@ -1,0 +1,67 @@
+486:#            Build EXT_HW_PLUGIN LIB
+487-#-------------------------------------------
+488-ifneq ($(TARGET_DEVICE),odin)
+489-include $(CLEAR_VARS)
+490-
+491-LOCAL_MODULE := libexthwplugin
+492-
+493-LOCAL_VENDOR_MODULE := true
+494-
+495-AUDIO_PLATFORM := $(TARGET_BOARD_PLATFORM)
+496-
+497-ifneq ($(filter sdm845 sdm710 sdmshrike msmnile kona lahaina holi lito bengal atoll sdm660 msm8937 msm8953 msm8998 $(MSMSTEPPE) $(TRINKET),$(TARGET_BOARD_PLATFORM)),)
+498-  # B-family platform uses msm8974 code base
+499-  AUDIO_PLATFORM := msm8974
+500-  MULTIPLE_HW_VARIANTS_ENABLED := true
+501-endif
+502-
+503-LOCAL_SRC_FILES:= \
+504-        ext_hw_plugin.c
+505-
+506-LOCAL_CFLAGS += \
+507-    -Wall \
+508-    -Werror \
+509-    -Wno-unused-function \
+510-    -Wno-unused-variable
+511-
+512-ifeq ($(strip $(AUDIO_FEATURE_ENABLED_DAEMON_SUPPORT)), true)
+513-  LOCAL_CFLAGS += -DDAEMON_SUPPORT_AUTO
+514-endif
+515-
+516-LOCAL_SHARED_LIBRARIES := \
+517-    libaudioroute \
+518-    libaudioutils \
+519-    libcutils \
+520-    libdl \
+521-    libexpat \
+522-    liblog \
+523-    libtinyalsa \
+524-    libtinycompress
+525-
+526-LOCAL_C_INCLUDES := \
+527-    $(PRIMARY_HAL_PATH) \
+528-    $(PRIMARY_HAL_PATH)/$(AUDIO_PLATFORM) \
+529-    external/tinyalsa/include \
+530-    external/tinycompress/include \
+531-    external/expat/lib \
+532-    system/media/audio_utils/include \
+533-    $(call include-path-for, audio-route) \
+534-
+535-LOCAL_C_INCLUDES += $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include
+536-LOCAL_C_INCLUDES += $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include/audio
+537-LOCAL_C_INCLUDES += $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/techpack/audio/include
+538-LOCAL_ADDITIONAL_DEPENDENCIES += $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
+539-
+540-ifeq ($(strip $(AUDIO_FEATURE_ENABLED_DLKM)),true)
+541-  LOCAL_HEADER_LIBRARIES += audio_kernel_headers
+542-  LOCAL_C_INCLUDES += $(AUDIO_KERNEL_INC)
+543-endif
+544-
+545-LOCAL_HEADER_LIBRARIES += libhardware_headers
+546-LOCAL_HEADER_LIBRARIES += libsystem_headers
+547-ifneq ($(filter kona lahaina holi,$(TARGET_BOARD_PLATFORM)),)
+548-LOCAL_SANITIZE := integer_overflow
+549-endif
+550-include $(BUILD_SHARED_LIBRARY)
+551-endif
+552-
