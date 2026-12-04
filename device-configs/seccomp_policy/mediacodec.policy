@@ -1,0 +1,3 @@
+# OMX hardware encoder (libOmxVenc.so)
+eventfd: 1
+eventfd2: 1

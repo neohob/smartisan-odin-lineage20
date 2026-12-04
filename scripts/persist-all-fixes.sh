@@ -62,6 +62,10 @@ cp -f /tmp/gxfingerprint.odin.so "$VEND/lib64/hw/gxfingerprint.odin.so"
 cp -f /tmp/gxfingerprint.default.v2.so "$VEND/lib64/hw/gxfingerprint.default.so"
 cp -f /tmp/fingerprint.goodix.patched.so "$VEND/lib64/hw/fingerprint.goodix.so"
 
+# Smartisan Gatekeeper HAL & GPS libdataitems
+cp -f "$SCOM/lib64/hw/gatekeeper.msm8953.so" "$VEND/lib64/hw/gatekeeper.msm8953.so"
+cp -f "$SCOM/lib64/libdataitems.so" "$VEND/lib64/libdataitems.so"
+
 # Home button wake RRO
 cp -f /tmp/OdinHomeWakeOverlay.apk "$VEND/overlay/OdinHomeWakeOverlay.apk"
 

@@ -1,0 +1,7 @@
+*.pk8
+*.pem
+private-keys/
+keys/
+*.img
+*.zip
+.DS_Store
