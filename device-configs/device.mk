@@ -154,6 +154,7 @@ PRODUCT_PACKAGES += \
     camera.device@3.6-external-impl:32 \
     camera.msm8953:32 \
     libcamshim \
+    libshim \
     libui_shim \
     vendor.qti.hardware.camera.device@1.0 \
     vendor.qti.hardware.camera.device@1.0.vendor:32
@@ -444,3 +445,10 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
     $(LOCAL_PATH)/wifi/WCNSS_cfg.dat:$(TARGET_COPY_OUT_SYSTEM)/etc/firmware/wlan/prima/WCNSS_cfg.dat \
     $(LOCAL_PATH)/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/WCNSS_qcom_cfg.ini
+
+# Speaker PA is gpio132. The audio HAL sets audio.dirac.pa; system init drives the pin.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/odin-fixes/audio-pa/odin-pa.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/odin-pa.rc
+
+# Private GApps. The prebuilt tree is not part of the public ROM.
+$(call inherit-product-if-exists, vendor/smartisan/odin/gapps-prebuilt/gapps.mk)

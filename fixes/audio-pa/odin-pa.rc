@@ -1,0 +1,10 @@
+# Platform init cannot write gpio132. Forward the HAL signal to vendor init.
+on property:audio.dirac.pa=1
+    setprop vendor.audio.pa 1
+
+on property:audio.dirac.pa=0
+    setprop vendor.audio.pa 0
+
+# Mute the external amp before shutdown tears the codec down.
+on property:sys.powerctl=*
+    setprop vendor.audio.pa 0

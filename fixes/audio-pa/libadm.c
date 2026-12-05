@@ -6,6 +6,8 @@ extern int write(int fd, const void *buf, unsigned int count);
 extern int close(int fd);
 extern int usleep(unsigned int usec);
 extern int __android_log_print(int prio, const char *tag, const char *fmt, ...);
+extern int __system_property_set(const char *name, const char *value);
+extern int __system_property_get(const char *name, char *value);
 
 #define LOGI(...) __android_log_print(4, "odin_adm", __VA_ARGS__)
 #define MAX_H 16
@@ -13,20 +15,30 @@ extern int __android_log_print(int prio, const char *tag, const char *fmt, ...);
 static int g_out_handles[MAX_H];
 static int g_in_handles[MAX_H];
 
-static int read_pa_gpio(void) {
-    char c = '0';
-    int fd = open("/sys/class/gpio/gpio132/value", O_RDONLY);
-    if (fd < 0) return 0;
-    read(fd, &c, 1);
-    close(fd);
-    return (c == '1') ? 1 : 0;
+/* gpio132 is not readable by the audio HAL. vendor init writes the pin, then
+ * publishes vendor.audio.pa.ack. This runs before pcm_close, so wait until
+ * the pin is actually down and then let the amp output settle. */
+static int pa_ack_is(char expect) {
+    char buf[92];
+    int n = __system_property_get("vendor.audio.pa.ack", buf);
+    return (n > 0 && buf[0] == expect) ? 1 : 0;
 }
 
-static void write_pa_gpio(int on) {
+static void pa_request(int on) {
     int fd = open("/sys/class/gpio/gpio132/value", O_WRONLY);
-    if (fd < 0) return;
-    write(fd, on ? "1" : "0", 1);
-    close(fd);
+    if (fd >= 0) {
+        write(fd, on ? "1" : "0", 1);
+        close(fd);
+    }
+    __system_property_set("audio.dirac.pa", on ? "1" : "0");
+}
+
+static void pa_wait_ack(char expect) {
+    for (int i = 0; i < 40; i++) {
+        if (pa_ack_is(expect)) return;
+        usleep(2000);
+    }
+    LOGI("PA ack %c timed out", expect);
 }
 
 static void add_h(int *arr, int h) {
@@ -72,8 +84,9 @@ void adm_deregister_stream(void *adm, int handle) {
         return; /* input stream standby: do not touch speaker PA */
     }
     del_h(g_out_handles, handle);
-    if (count_h(g_out_handles) == 0 && read_pa_gpio()) {
-        write_pa_gpio(0);
+    if (count_h(g_out_handles) == 0 && pa_ack_is('1')) {
+        pa_request(0);
+        pa_wait_ack('0');
         usleep(25000);
         LOGI("PA OFF pre-pcm_close (handle=%d, anti-pop 25ms)", handle);
     }

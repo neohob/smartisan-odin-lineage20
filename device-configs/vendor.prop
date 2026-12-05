@@ -52,9 +52,8 @@ vendor.audio.feature.snd_mon.enable=true
 vendor.audio.feature.spkr_prot.enable=false
 vendor.audio.feature.src_trkn.enable=true
 
-# Audio (Dolby)
-persist.vendor.audio_fx.current=dolby
-ro.vendor.dolby.dax.version=DS1_2.2.0.0_r1
+# Dolby effect libraries were removed. Do not select them.
+persist.vendor.audio_fx.current=none
 
 # Bluetooth
 persist.vendor.qcom.bluetooth.soc=pronto

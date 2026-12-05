@@ -14,4 +14,6 @@ LOCAL_MODULE_PATH := $(TARGET_OUT_VENDOR)/overlay
 LOCAL_DEX_PREOPT := false
 LOCAL_ENFORCE_USES_LIBRARIES := false
 include $(BUILD_PREBUILT)
+# Private GApps makefile. Missing from the public tree, so do not fail the build.
+-include $(LOCAL_PATH)/gapps-prebuilt/Android.mk
 endif

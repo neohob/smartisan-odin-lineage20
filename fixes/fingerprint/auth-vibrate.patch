@@ -1,0 +1,12 @@
+diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/FingerprintAuthenticationClient.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/FingerprintAuthenticationClient.java
+--- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/FingerprintAuthenticationClient.java
++++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/hidl/FingerprintAuthenticationClient.java
+@@ -81,7 +81,7 @@
+         super(context, lazyDaemon, token, listener, targetUserId, operationId, restricted,
+                 owner, cookie, requireConfirmation, sensorId, logger, biometricContext,
+                 isStrongBiometric, taskStackListener, lockoutTracker, allowBackgroundAuthentication,
+-                false /* shouldVibrate */, false /* isKeyguardBypassEnabled */);
++                true /* shouldVibrate */, false /* isKeyguardBypassEnabled */);
+         setRequestId(requestId);
+         mLockoutFrameworkImpl = lockoutTracker;
+         mSensorOverlays = new SensorOverlays(udfpsOverlayController, sidefpsController);

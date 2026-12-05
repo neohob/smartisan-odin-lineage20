@@ -21,8 +21,8 @@
 | GPS 定位 | 正常 | 补全专有 `libdataitems.so` 依赖 |
 | 指纹与锁屏验证（Goodix / Gatekeeper） | 正常 | `gx_fpd` + `gxfp_wrap_v2.c` + 坚果原厂 `gatekeeper.msm8953.so` |
 | Home 键亮屏与轻触返回 | 正常 | `OdinHomeWakeOverlay` + `gf3208.kl` / `gpio-keys.kl` |
-| 相机、录像音频与硬解 | 正常 | 录像音频切为主麦 `ADC1`（去持续底噪）+ 增量 `mediacodec.policy` |
-| 外置扬声器功放与消爆音 | 正常 | TLMM `GPIO 132` 控制 + ACDB 校准 + `libadm.so` 消除停播「啪」声 |
+| 相机、录像音频与硬解 | 正常 | 录像走主麦 `ADC1`；AVC 上限改为 `1920x1920`，竖屏视频留在硬解；`libshim.so` 补上相机统计库的依赖 |
+| 外置扬声器功放与消爆音 | 正常 | GPIO 132 由 init 驱动。`libadm` 等脚拉低后再 `pcm_close`，关机时再拉低一次 |
 | 音效与马达震动 | 正常 | 清理 `audio_effects.xml` + 增强 `Effect::CLICK`（`0x7fff` 满幅 28ms） |
 | SELinux 与系统签名 | Enforcing / `dev-keys` | 已清除 `XiaomiParts`/红外残留，使用独立 4096-bit 私有密钥签名 |
 
@@ -34,7 +34,7 @@
    - 使用坚果原厂 `gatekeeper.msm8953.so` 并确保 `qseecomd` 具备 `tee_exec` 上下文。
    - `/vendor/etc/seccomp_policy/mediacodec.policy` 仅保留增量系统调用 `eventfd: 1` 与 `eventfd2: 1`，避免与系统策略重复定义冲突。
    - 清理失效的 `offload_bundle` 音效配置、精简 `media_codecs_8953_v1.xml` 并将 `config_longPressOnPowerForAssistantSettingAvailable` 设为 `false`。
-4. **外放功放与录像录音修复（`fixes/audio-pa/`、`device-configs/audio/`）**：TLMM `GPIO 132` 功放驱动与预静音，录像双声道统一路由至干净的主麦 `ADC1`。
+4. **外放功放与录像录音修复（`fixes/audio-pa/`、`device-configs/audio/`）**：音频 HAL 在 SELinux Enforcing 下写不了 GPIO 132，改为设置 `audio.dirac.pa`，由 init 拉脚。播放结束先确认脚为低再关流；关机时再拉低一次。指纹解锁震动见 `fixes/fingerprint/auth-vibrate.patch`（Goodix 驱动本身不震动）。Google 框架不在本仓库内。
 5. **256 MiB `/vendor` 分区控制与去小米化**：限定 `BOARD_VENDORIMAGE_EXTFS_INODE_COUNT := 4096`、`BOARD_USES_FULL_RECOVERY_IMAGE := false`，全部 HAL 命名统一为 `.smartisan_odin` / `libinit_odin`。
 
 ## 刷机注意事项（Fastboot / Recovery）

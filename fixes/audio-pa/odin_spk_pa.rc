@@ -4,3 +4,14 @@ on boot
     write /sys/class/gpio/gpio132/value 0
     chown audioserver audio /sys/class/gpio/gpio132/value
     chmod 0660 /sys/class/gpio/gpio132/value
+
+on property:vendor.audio.pa=1
+    write /sys/class/gpio/gpio132/value 1
+    setprop vendor.audio.pa.ack 1
+
+on property:vendor.audio.pa=0
+    write /sys/class/gpio/gpio132/value 0
+    setprop vendor.audio.pa.ack 0
+
+on shutdown
+    write /sys/class/gpio/gpio132/value 0

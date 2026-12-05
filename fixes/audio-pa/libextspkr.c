@@ -5,6 +5,7 @@ extern int read(int fd, void *buf, unsigned int count);
 extern int write(int fd, const void *buf, unsigned int count);
 extern int close(int fd);
 extern int __android_log_print(int prio, const char *tag, const char *fmt, ...);
+extern int __system_property_set(const char *name, const char *value);
 extern void *mixer_open(unsigned int card);
 extern void mixer_close(void *mixer);
 extern void *mixer_get_ctl_by_name(void *mixer, const char *name);
@@ -35,9 +36,11 @@ static int read_pa_gpio(void) {
 
 static void write_pa_gpio(int on) {
     int fd = open("/sys/class/gpio/gpio132/value", O_WRONLY);
-    if (fd < 0) return;
-    write(fd, on ? "1" : "0", 1);
-    close(fd);
+    if (fd >= 0) {
+        write(fd, on ? "1" : "0", 1);
+        close(fd);
+    }
+    __system_property_set("audio.dirac.pa", on ? "1" : "0");
 }
 
 void *extspk_init(void *adev) { (void)adev; LOGI("init ok"); return (void *)0x1; }

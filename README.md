@@ -21,8 +21,8 @@ An unofficial LineageOS 20.0 (Android 13) bring-up and hardware fix collection f
 | GPS / GNSS | Working | Includes proprietary `libdataitems.so` |
 | Fingerprint (Goodix) & Lockscreen | Working | `gx_fpd` + `gxfp_wrap_v2.c` + Smartisan `gatekeeper.msm8953.so` |
 | Home Button Wake & Tap-Back | Working | `OdinHomeWakeOverlay` + `gf3208.kl` / `gpio-keys.kl` |
-| Camera, Video & MediaCodec | Working | Dual-mono `ADC1` clean recording + delta `mediacodec.policy` (`eventfd`/`eventfd2`) |
-| Speaker & External PA | Working | TLMM `GPIO 132` control + ACDB + zero shutdown pop (`libadm.so`) |
+| Camera, Video & MediaCodec | Working | Dual-mono `ADC1` clean recording; AVC size limit `1920x1920` so portrait video stays on the hardware decoder; `libshim.so` satisfies the camera stats blob |
+| Speaker & External PA | Working | GPIO 132 is driven by init. `libadm` waits for the pin to drop before `pcm_close`, and shutdown drops it again |
 | AudioFX & Haptic Vibrator | Working | Clean AOSP `audio_effects.xml` + boosted `Effect::CLICK` (`0x7fff`, 28ms) |
 | SELinux & Signing | Enforcing / `dev-keys` | Full de-Xiaomi cleanup (`smartisan_odin` HALs, no `XiaomiParts`) |
 
@@ -42,7 +42,9 @@ An unofficial LineageOS 20.0 (Android 13) bring-up and hardware fix collection f
    - Clean AOSP `audio_effects.xml`, trimmed unsupported `media_codecs_8953_v1.xml` entries, and removed non-functional `config_longPressOnPowerForAssistantSettingAvailable`.
 
 4. **External Speaker PA & Zero Shutdown Pop (`fixes/audio-pa/`)**
-   - TLMM `GPIO 132` control (`odin_spk_pa.rc`, `libexthwplugin.so`, `libextspkr.so`) + `libadm.so` pre-close mute to eliminate shutdown pop.
+   - The audio HAL cannot write GPIO 132 under enforcing SELinux. It sets `audio.dirac.pa`; system init forwards that to vendor init, which owns the pin.
+   - `libadm` waits until the pin reads back as off, waits 25ms, then `pcm_close` runs. Shutdown sets the same property and vendor init drives the pin low again.
+   - Fingerprint unlock haptics: `fixes/fingerprint/auth-vibrate.patch` turns on `shouldVibrate` in the HIDL authentication client. The Goodix blob itself does not vibrate.
 
 5. **256 MiB `/vendor` Partition Fit & De-Xiaomi Cleanup**
    - `BoardConfig.mk`: `BOARD_VENDORIMAGE_EXTFS_INODE_COUNT := 4096`, `BOARD_USES_FULL_RECOVERY_IMAGE := false`, `TARGET_INIT_VENDOR_LIB := //$(DEVICE_PATH):libinit_odin`.
